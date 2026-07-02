@@ -159,6 +159,9 @@ export default function Dashboard() {
   const { data: salaries = [] } = useSalaries()
   const { data: expenses = [] } = useExpenses()
   const { data: settings } = useSettings()
+  const saveSettings = useSaveSettings()
+  const dark = settings?.theme === 'dark'
+  const toggleTheme = () => saveSettings.mutate({ theme: dark ? 'light' : 'dark' })
 
   const stats = monthStats(salaries, expenses, month, year)
   const series = monthlySeries(salaries, expenses).slice(-6)
@@ -183,8 +186,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col md:flex-row items-center md:justify-between gap-4 pt-2 text-center md:text-left">
+        <div className="flex flex-col md:flex-row items-center gap-3 md:gap-4">
           {settings?.avatar && (
             <motion.img
               initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }}
@@ -198,7 +201,7 @@ export default function Dashboard() {
             initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
             className="font-heading font-bold text-2xl md:text-[28px]"
           >
-            <span className="gradient-title">Hello {settings?.profile_name || 'Surya'}</span>{' '}
+            <span className="gradient-title">{settings?.profile_name || 'Surya'}</span>{' '}
             <motion.span
               className="inline-block origin-[70%_70%]"
               animate={{ rotate: [0, 18, -8, 18, 0] }}
@@ -395,6 +398,45 @@ export default function Dashboard() {
           </ClayCard>
         ))}
       </div>
+    </div>
+  )
+}
+
+function MobileQuickActions({ dark, toggleTheme }) {
+  return (
+    <div className="md:hidden flex items-center gap-2 ml-2">
+      <motion.button
+        whileTap={{ scale: 0.85 }}
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+        className="grid place-items-center w-9 h-9 rounded-2xl glass glass-shine"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {dark ? (
+            <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Sun size={17} className="text-[#e3a008]" />
+            </motion.span>
+          ) : (
+            <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Moon size={17} className="text-purple" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
+      <NavLink to="/settings">
+        {({ isActive }) => (
+          <motion.div
+            whileTap={{ scale: 0.85 }}
+            className="grid place-items-center w-9 h-9 rounded-2xl transition-all"
+            style={isActive
+              ? { background: '#7c5cfc', color: '#fff', boxShadow: '0 4px 12px rgba(124,92,252,.4)' }
+              : { background: 'rgba(124,92,252,.1)', color: '#7c5cfc' }
+            }
+          >
+            <Settings size={17} strokeWidth={isActive ? 2.5 : 2} />
+          </motion.div>
+        )}
+      </NavLink>
     </div>
   )
 }
